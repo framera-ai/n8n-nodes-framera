@@ -1,0 +1,68 @@
+{
+  "name": "@framera/n8n-nodes-framera",
+  "version": "0.1.0",
+  "description": "n8n node for the Framera API: AI films, talking avatars, UGC ads, images, audio, tools and face swaps in your workflows.",
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "framera",
+    "ai video",
+    "text to video",
+    "image to video",
+    "ugc",
+    "ai avatar",
+    "ai image",
+    "text to speech"
+  ],
+  "license": "MIT",
+  "homepage": "https://developer.framera.ai",
+  "author": {
+    "name": "Framera AI",
+    "email": "hello@framera.ai",
+    "url": "https://developer.framera.ai"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/framera-ai/n8n-nodes-framera.git"
+  },
+  "bugs": {
+    "url": "https://github.com/framera-ai/n8n-nodes-framera/issues"
+  },
+  "engines": {
+    "node": ">=20.15"
+  },
+  "scripts": {
+    "build": "tsc && gulp build:icons",
+    "dev": "tsc --watch",
+    "format": "prettier nodes credentials test --write",
+    "lint": "eslint nodes credentials package.json",
+    "lintfix": "eslint nodes credentials package.json --fix",
+    "test": "vitest run",
+    "prepublishOnly": "npm run build && eslint -c .eslintrc.prepublish.js nodes credentials package.json && npm test"
+  },
+  "files": [
+    "dist"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/FrameraApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Framera/Framera.node.js"
+    ]
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  },
+  "devDependencies": {
+    "@typescript-eslint/parser": "^8.74.0",
+    "eslint": "^8.57.1",
+    "eslint-plugin-n8n-nodes-base": "^1.16.7",
+    "gulp": "^5.0.1",
+    "n8n-workflow": "^2.49.7",
+    "prettier": "^3.10.1",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

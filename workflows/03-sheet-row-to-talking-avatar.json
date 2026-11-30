@@ -1,0 +1,134 @@
+{
+  "name": "Framera: Google Sheet row to talking avatar",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "id": "21553c51-ba66-4770-878a-3f8936583d90",
+      "name": "New Sheet Row",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "avatar",
+        "operation": "create",
+        "image": "={{ $json.photo_url }}",
+        "speechSource": "script",
+        "script": "={{ $json.script }}",
+        "additionalFields": {
+          "voice": "={{ $json.voice || 'English_expressive_narrator' }}",
+          "resolution": "720p"
+        },
+        "waitForResult": true,
+        "options": {
+          "metadata": {
+            "values": [
+              {
+                "key": "row",
+                "value": "={{ String($json.row_number) }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "28ccf411-3efc-4fed-b9b0-32f00a563e28",
+      "name": "Make Avatar Video",
+      "type": "@framera/n8n-nodes-framera.framera",
+      "typeVersion": 1,
+      "position": [
+        500,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "392fdf6d-aad1-48c1-8f61-83ad4aa8bfb8",
+              "name": "row",
+              "value": "={{ $('New Sheet Row').item.json.row_number }}",
+              "type": "number"
+            },
+            {
+              "id": "68b0a3b1-a7a6-47f7-bd18-edca290a2e96",
+              "name": "jobId",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "eb67837e-1c46-4f9c-b48c-71d2ce1d9c07",
+              "name": "videoUrl",
+              "value": "={{ $json.outputs[0].url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c89d7851-6165-4f49-b7b2-3e5849dd7d8e",
+      "name": "Video Link",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        760,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "New Sheet Row": {
+      "main": [
+        [
+          {
+            "node": "Make Avatar Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make Avatar Video": {
+      "main": [
+        [
+          {
+            "node": "Video Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}

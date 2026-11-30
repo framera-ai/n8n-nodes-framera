@@ -1,0 +1,122 @@
+{
+  "name": "Framera: blog post (RSS) to film",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "feedUrl": "https://example.com/blog/feed.xml"
+      },
+      "id": "9a247dab-f8b3-46fa-a16e-f0f158c9e7a4",
+      "name": "New Blog Post",
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "film",
+        "operation": "createFromText",
+        "prompt": "=A short cinematic film that tells the story of this blog post. Show it, don't read it out.\nTitle: {{ $json.title }}\nSummary: {{ ($json.contentSnippet || '').slice(0, 1500) }}",
+        "durationSeconds": 30,
+        "additionalFields": {
+          "aspectRatio": "16:9",
+          "resolution": "1080p"
+        },
+        "waitForResult": true,
+        "options": {
+          "idempotencyKey": "={{ 'rss-' + ($json.guid || $json.link) }}",
+          "metadata": {
+            "values": [
+              {
+                "key": "post",
+                "value": "={{ $json.link }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "0a342b97-d601-4d4d-ba24-eb8261107b95",
+      "name": "Make Film",
+      "type": "@framera/n8n-nodes-framera.framera",
+      "typeVersion": 1,
+      "position": [
+        500,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f74ba611-a3be-40c9-8a2b-db387a69a742",
+              "name": "post",
+              "value": "={{ $('New Blog Post').item.json.link }}",
+              "type": "string"
+            },
+            {
+              "id": "40b8a189-c0b5-42c0-8dca-ddd467d65687",
+              "name": "jobId",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "3f65a274-af22-4237-85e6-89dbb8c46c27",
+              "name": "filmUrl",
+              "value": "={{ $json.outputs[0].url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "181614a3-534e-43df-8d60-dc0b635cf300",
+      "name": "Film Link",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        760,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "New Blog Post": {
+      "main": [
+        [
+          {
+            "node": "Make Film",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make Film": {
+      "main": [
+        [
+          {
+            "node": "Film Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}

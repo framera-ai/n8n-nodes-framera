@@ -1,0 +1,137 @@
+{
+  "name": "Framera: daily film to YouTube",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "d16cc705-6e91-48c3-9d1d-a9d5db1263ca",
+      "name": "Every Morning",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "film",
+        "operation": "createFromText",
+        "prompt": "=A calm {{ $now.toFormat('cccc') }} morning in a small coastal town: fishing boats head out, a bakery opens its doors, gulls over the harbour. Warm natural light, gentle ambient sound.",
+        "durationSeconds": 30,
+        "additionalFields": {
+          "aspectRatio": "16:9",
+          "resolution": "1080p",
+          "sound": true
+        },
+        "waitForResult": true,
+        "options": {
+          "idempotencyKey": "={{ 'daily-' + $now.toFormat('yyyy-LL-dd') }}",
+          "pollInterval": 15,
+          "timeout": 45
+        }
+      },
+      "id": "91917f48-f653-425e-a38e-8801c6a0938f",
+      "name": "Make Film",
+      "type": "@framera/n8n-nodes-framera.framera",
+      "typeVersion": 1,
+      "position": [
+        500,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.outputs[0].url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "id": "93b9b2fd-a5bc-462f-ab7b-9c0ed673ec70",
+      "name": "Download Film",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        760,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "upload",
+        "title": "=Morning in the harbour, {{ $now.toFormat('cccc d LLLL') }}",
+        "regionCode": "US",
+        "categoryId": "22",
+        "binaryProperty": "data",
+        "options": {
+          "description": "Made with Framera AI.",
+          "privacyStatus": "private",
+          "tags": "framera,ai video,morning"
+        }
+      },
+      "id": "048ecf9f-9f33-4227-aea1-8f5fcdded0b1",
+      "name": "Upload to YouTube",
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        1020,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Every Morning": {
+      "main": [
+        [
+          {
+            "node": "Make Film",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make Film": {
+      "main": [
+        [
+          {
+            "node": "Download Film",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Film": {
+      "main": [
+        [
+          {
+            "node": "Upload to YouTube",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}

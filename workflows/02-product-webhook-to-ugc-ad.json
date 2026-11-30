@@ -1,0 +1,120 @@
+{
+  "name": "Framera: new product (webhook) to UGC ad",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "framera-new-product",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "8f509c04-726c-478a-9643-336a517d1f45",
+      "name": "New Product",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "ugcAd",
+        "operation": "create",
+        "productName": "={{ $json.body.title }}",
+        "productImages": "={{ ($json.body.images || []).slice(0, 4).map(image => image.src).join(',') }}",
+        "additionalFields": {
+          "productDescription": "={{ ($json.body.body_html || '').replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 600) }}",
+          "brief": "Show why people love it, in a friendly first-person voice. End with a clear call to shop now.",
+          "durationSeconds": 15,
+          "aspectRatio": "9:16"
+        },
+        "waitForResult": true,
+        "options": {
+          "idempotencyKey": "={{ 'product-' + $json.body.id }}",
+          "metadata": {
+            "values": [
+              {
+                "key": "productId",
+                "value": "={{ String($json.body.id) }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "c3605dae-0c92-4f02-a3e1-6d2806d5f9a7",
+      "name": "Make UGC Ad",
+      "type": "@framera/n8n-nodes-framera.framera",
+      "typeVersion": 1,
+      "position": [
+        500,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ccdcabb5-ef96-4aac-a505-7b8fa83ca8e5",
+              "name": "product",
+              "value": "={{ $('New Product').item.json.body.title }}",
+              "type": "string"
+            },
+            {
+              "id": "89697f83-bf05-4eda-b9b5-625a1b436f8c",
+              "name": "script",
+              "value": "={{ $json.script }}",
+              "type": "string"
+            },
+            {
+              "id": "4daef58c-e477-4dd8-87aa-4ea5f674caa4",
+              "name": "adUrl",
+              "value": "={{ $json.outputs[0].url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d7017961-7c01-4669-8d34-2bd08be31c4d",
+      "name": "Ad Link",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        760,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "New Product": {
+      "main": [
+        [
+          {
+            "node": "Make UGC Ad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make UGC Ad": {
+      "main": [
+        [
+          {
+            "node": "Ad Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}
