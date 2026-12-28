@@ -229,19 +229,17 @@ describe('Framera node', () => {
 				{ id: 'nano-banana-pro', name: 'Nano Banana Pro', paused: false },
 				{ id: 'flux-2', name: 'Flux 2', paused: true },
 			],
-			audio: [
+			avatar: [
 				{
-					operation: 'speech',
+					id: 'odyssey-avatar',
+					type: 'avatar',
 					voices: [
 						{ id: 'v2', name: 'Zed', language: 'English' },
 						{ id: 'v1', name: 'Ann', language: 'Spanish' },
 					],
 				},
-				{
-					operation: 'voice-change',
-					voices: [{ id: 'deep', name: 'Deep', description: 'A deep voice' }],
-				},
 			],
+			audio: [],
 		};
 		const { ctx } = fakeContext({ params: {}, responses: [models, models, models] });
 		const node = new Framera();
@@ -250,12 +248,10 @@ describe('Framera node', () => {
 			{ name: 'Flux 2 (paused)', value: 'flux-2' },
 			{ name: 'Nano Banana Pro', value: 'nano-banana-pro' },
 		]);
-		expect(await loaders.getSpeechVoices.call(ctx as never)).toEqual([
+		expect(await loaders.getAvatarVoices.call(ctx as never)).toEqual([
 			{ name: 'Ann (Spanish)', value: 'v1' },
 			{ name: 'Zed (English)', value: 'v2' },
 		]);
-		expect(await loaders.getVoiceChangeVoices.call(ctx as never)).toEqual([
-			{ name: 'Deep', value: 'deep', description: 'A deep voice' },
-		]);
+		expect(Object.keys(loaders).sort()).toEqual(['getAvatarVoices', 'getImageModels']);
 	});
 });

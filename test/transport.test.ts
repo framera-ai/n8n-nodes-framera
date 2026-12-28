@@ -136,7 +136,7 @@ describe('frameraApiRequest', () => {
 		});
 		expect((request as IDataObject).headers).toHaveProperty(
 			'User-Agent',
-			'n8n-nodes-framera/0.1.0',
+			'n8n-nodes-framera/0.2.0',
 		);
 		expect(request).not.toHaveProperty('qs');
 	});

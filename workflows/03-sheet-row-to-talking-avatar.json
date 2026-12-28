@@ -41,7 +41,7 @@
         "speechSource": "script",
         "script": "={{ $json.script }}",
         "additionalFields": {
-          "voice": "={{ $json.voice || 'English_expressive_narrator' }}",
+          "voice": "={{ $json.voice }}",
           "resolution": "720p"
         },
         "waitForResult": true,

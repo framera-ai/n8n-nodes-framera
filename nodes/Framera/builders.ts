@@ -132,7 +132,6 @@ export function buildFilmBody(get: ParamGetter, fromImage: boolean): IDataObject
 		prompt: get('prompt'),
 		durationSeconds: asNumber(get('durationSeconds')),
 		image: fromImage ? asText(get('image')) : undefined,
-		endImage: fromImage ? asText(fields.endImage) : undefined,
 		resolution: asText(fields.resolution),
 		aspectRatio: asText(fields.aspectRatio),
 		sound: typeof fields.sound === 'boolean' ? fields.sound : undefined,
@@ -194,13 +193,6 @@ export function buildImageBody(get: ParamGetter): IDataObject {
 const TOOL_PATHS: Record<string, string> = {
 	upscale: '/v1/tools/upscale',
 	removeBackground: '/v1/tools/remove-background',
-	inpaint: '/v1/tools/inpaint',
-};
-
-const AUDIO_PATHS: Record<string, string> = {
-	speech: '/v1/audio/speech',
-	voiceChange: '/v1/audio/voice-change',
-	translate: '/v1/audio/translate',
 };
 
 function create(path: string, body: IDataObject): FrameraRequest {
@@ -211,39 +203,7 @@ function toolBody(get: ParamGetter, operation: string): IDataObject {
 	const fields = (get('additionalFields', {}) ?? {}) as IDataObject;
 	const base = { image: get('image'), ...commonCreateFields(get) };
 	if (operation === 'upscale') return compact({ ...base, factor: asNumber(fields.factor) });
-	if (operation === 'inpaint') {
-		return compact({
-			...base,
-			mask: get('mask'),
-			prompt: get('prompt'),
-			count: asNumber(fields.count),
-		});
-	}
 	return compact(base);
-}
-
-function audioBody(get: ParamGetter, operation: string): IDataObject {
-	const fields = (get('additionalFields', {}) ?? {}) as IDataObject;
-	if (operation === 'speech') {
-		return compact({
-			text: get('text'),
-			voice: asText(fields.voice),
-			language: asText(fields.language),
-			emotion: asText(fields.emotion),
-			speed: asNumber(fields.speed),
-			...commonCreateFields(get),
-		});
-	}
-	if (operation === 'voiceChange') {
-		return compact({ audio: get('audio'), voice: get('voice'), ...commonCreateFields(get) });
-	}
-	const sourceType = get('sourceType', 'audio') === 'video' ? 'video' : 'audio';
-	return compact({
-		[sourceType]: get('sourceFile'),
-		targetLanguage: get('targetLanguage'),
-		voice: asText(fields.voice),
-		...commonCreateFields(get),
-	});
 }
 
 /** The quote body: `{ product, operation?, body }` (the create body nested, as the API wants for every product). */
@@ -261,12 +221,7 @@ export function buildQuoteBody(get: ParamGetter): IDataObject {
 	if (!body || typeof body !== 'object' || Array.isArray(body)) {
 		throw new Error('Request Body must be a JSON object');
 	}
-	const operation =
-		product === 'tool'
-			? get('quoteToolOperation')
-			: product === 'audio'
-				? get('quoteAudioOperation')
-				: undefined;
+	const operation = product === 'tool' ? get('quoteToolOperation') : undefined;
 	return compact({ product, operation, body: body as IDataObject });
 }
 
@@ -307,11 +262,6 @@ export function buildRequest(
 			const path = TOOL_PATHS[operation];
 			if (!path) break;
 			return create(path, toolBody(get, operation));
-		}
-		case 'audio': {
-			const path = AUDIO_PATHS[operation];
-			if (!path) break;
-			return create(path, audioBody(get, operation));
 		}
 		case 'swap':
 			return create(

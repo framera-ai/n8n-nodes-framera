@@ -115,7 +115,7 @@ export const ugcAdFields: INodeProperties[] = [
 				displayName: 'Voice Name or ID',
 				name: 'voice',
 				type: 'options',
-				typeOptions: { loadOptionsMethod: 'getSpeechVoices' },
+				typeOptions: { loadOptionsMethod: 'getAvatarVoices' },
 				default: '',
 				description:
 					'Voice of the presenter. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',

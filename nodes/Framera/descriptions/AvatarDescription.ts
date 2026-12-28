@@ -118,10 +118,10 @@ export const avatarFields: INodeProperties[] = [
 				displayName: 'Voice Name or ID',
 				name: 'voice',
 				type: 'options',
-				typeOptions: { loadOptionsMethod: 'getSpeechVoices' },
+				typeOptions: { loadOptionsMethod: 'getAvatarVoices' },
 				default: '',
 				description:
-					'Voice that reads the script. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+					'Preset voice that reads the script; leave it empty and Framera picks one that fits the photo. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
 			},
 		],
 	},

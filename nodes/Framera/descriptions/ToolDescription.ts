@@ -2,7 +2,7 @@ import type { INodeProperties } from 'n8n-workflow';
 
 import { FILE_HINT, createBehaviourFields } from './shared';
 
-const OPERATIONS = ['inpaint', 'removeBackground', 'upscale'];
+const OPERATIONS = ['removeBackground', 'upscale'];
 
 export const toolOperations: INodeProperties[] = [
 	{
@@ -12,12 +12,6 @@ export const toolOperations: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: { show: { resource: ['tool'] } },
 		options: [
-			{
-				name: 'Inpaint',
-				value: 'inpaint',
-				description: 'Repaint the masked part of a picture from a prompt',
-				action: 'Inpaint an image',
-			},
 			{
 				name: 'Remove Background',
 				value: 'removeBackground',
@@ -46,25 +40,6 @@ export const toolFields: INodeProperties[] = [
 		description: `The picture (JPEG, PNG or WebP). ${FILE_HINT}.`,
 	},
 	{
-		displayName: 'Mask',
-		name: 'mask',
-		type: 'string',
-		required: true,
-		default: '',
-		displayOptions: { show: { resource: ['tool'], operation: ['inpaint'] } },
-		description: `White where the picture should change. ${FILE_HINT}.`,
-	},
-	{
-		displayName: 'Prompt',
-		name: 'prompt',
-		type: 'string',
-		required: true,
-		default: '',
-		typeOptions: { rows: 3 },
-		displayOptions: { show: { resource: ['tool'], operation: ['inpaint'] } },
-		description: 'What to paint into the masked part',
-	},
-	{
 		displayName: 'Additional Fields',
 		name: 'additionalFields',
 		type: 'collection',
@@ -81,24 +56,6 @@ export const toolFields: INodeProperties[] = [
 					{ name: '4x', value: 4 },
 				],
 				default: 2,
-			},
-		],
-	},
-	{
-		displayName: 'Additional Fields',
-		name: 'additionalFields',
-		type: 'collection',
-		placeholder: 'Add Field',
-		default: {},
-		displayOptions: { show: { resource: ['tool'], operation: ['inpaint'] } },
-		options: [
-			{
-				displayName: 'Count',
-				name: 'count',
-				type: 'number',
-				typeOptions: { minValue: 1, maxValue: 4 },
-				default: 1,
-				description: 'How many versions to make',
 			},
 		],
 	},

@@ -1,6 +1,6 @@
 # @framera/n8n-nodes-framera
 
-An [n8n](https://n8n.io) community node for the [Framera API](https://developer.framera.ai). Make AI films, talking avatar videos, UGC product ads, images, speech and face swaps from your n8n workflows.
+An [n8n](https://n8n.io) community node for the [Framera API](https://developer.framera.ai). Make AI films, talking avatar videos, UGC product ads, images and face swaps from your n8n workflows.
 
 Highest quality, lowest price.
 
@@ -39,21 +39,20 @@ The key spends your Framera balance, so keep it in n8n credentials and share wor
 
 | Resource | Operations |
 | --- | --- |
-| **Film** | Create From Text (text to video), Create From Image (image to video, optional closing image) |
-| **Avatar** | Create a talking video from a photo plus a script or a recording |
+| **Film** | Create From Text (text to video), Create From Image (image to video) |
+| **Avatar** | Create a talking video from a photo plus a script (read in a preset voice) or a recording |
 | **UGC Ad** | Create a UGC-style product ad; Framera writes the script unless you send one |
 | **Image** | Create one to four images with any image model |
-| **Tool** | Upscale, Remove Background, Inpaint |
-| **Audio** | Speech (text to speech), Voice Change, Translate |
+| **Tool** | Upscale, Remove Background |
 | **Swap** | Put the person in a photo into a video clip |
 | **Job** | Get, Get Many, Cancel |
 | **Account** | Get Balance, List Models, Get Quote |
 
 Film settings: prompt, duration (5 to 60 seconds in steps of 5), resolution (480p, 720p, 1080p), aspect ratio (16:9, 9:16, 1:1, 21:9, 4:3, 3:4), sound on or off, and for films from text up to 4 reference images, 3 reference clips and 3 reference voices.
 
-Wherever a node field takes a file (photo, clip, recording, mask), give a public `https://` URL or the `upload_...` ID of a file sent with the API's uploads endpoint.
+Wherever a node field takes a file (photo, clip, recording), give a public `https://` URL or the `upload_...` ID of a file sent with the API's uploads endpoint.
 
-Voices and image models are loaded from your account (`GET /v1/models`), so the lists always match what the API accepts.
+Voices and image models are loaded from your account (`GET /v1/models`), so the lists always match what the API accepts. The **Voice** list on Avatar and UGC Ad shows the avatar model's preset voices, each with its language; leave it empty and Framera picks a voice that fits the photo.
 
 ## How jobs work
 

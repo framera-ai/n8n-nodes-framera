@@ -107,7 +107,7 @@ describe('film', () => {
 		});
 	});
 
-	it('image to video sends image and endImage, never references', () => {
+	it('image to video sends the opening image, never references or an end image', () => {
 		const request = buildRequest(
 			'film',
 			'createFromImage',
@@ -115,14 +115,14 @@ describe('film', () => {
 				prompt: 'She turns and smiles',
 				durationSeconds: '10',
 				image: 'https://a.test/first.jpg',
-				additionalFields: { endImage: 'upload_last' },
+				additionalFields: { endImage: 'upload_last', resolution: '1080p' },
 			}),
 		);
 		expect(request.body).toEqual({
 			prompt: 'She turns and smiles',
 			durationSeconds: 10,
 			image: 'https://a.test/first.jpg',
-			endImage: 'upload_last',
+			resolution: '1080p',
 		});
 	});
 
@@ -232,7 +232,7 @@ describe('avatar, UGC, image', () => {
 	});
 });
 
-describe('tools, audio, swap', () => {
+describe('tools, swap', () => {
 	it('tool paths and bodies', () => {
 		expect(
 			buildRequest(
@@ -252,64 +252,15 @@ describe('tools, audio, swap', () => {
 			isCreate: true,
 			body: { image: 'upload_x' },
 		});
-		expect(
-			buildRequest(
-				'tool',
-				'inpaint',
-				getter({
-					image: 'upload_x',
-					mask: 'upload_m',
-					prompt: 'a cat',
-					additionalFields: { count: 2 },
-				}),
-			).body,
-		).toEqual({ image: 'upload_x', mask: 'upload_m', prompt: 'a cat', count: 2 });
 	});
 
-	it('audio paths and bodies', () => {
-		expect(
-			buildRequest(
-				'audio',
-				'speech',
-				getter({ text: 'Hi', additionalFields: { voice: 'v1', emotion: 'happy', speed: 1.2 } }),
-			),
-		).toEqual({
-			method: 'POST',
-			path: '/v1/audio/speech',
-			isCreate: true,
-			body: { text: 'Hi', voice: 'v1', emotion: 'happy', speed: 1.2 },
-		});
-		expect(
-			buildRequest('audio', 'voiceChange', getter({ audio: 'upload_a', voice: 'deep' })),
-		).toEqual({
-			method: 'POST',
-			path: '/v1/audio/voice-change',
-			isCreate: true,
-			body: { audio: 'upload_a', voice: 'deep' },
-		});
-		expect(
-			buildRequest(
-				'audio',
-				'translate',
-				getter({
-					sourceType: 'video',
-					sourceFile: 'https://a.test/talk.mp4',
-					targetLanguage: 'es',
-				}),
-			),
-		).toEqual({
-			method: 'POST',
-			path: '/v1/audio/translate',
-			isCreate: true,
-			body: { video: 'https://a.test/talk.mp4', targetLanguage: 'es' },
-		});
-		expect(
-			buildRequest(
-				'audio',
-				'translate',
-				getter({ sourceType: 'audio', sourceFile: 'upload_a', targetLanguage: 'fr' }),
-			).body,
-		).toEqual({ audio: 'upload_a', targetLanguage: 'fr' });
+	it('withdrawn operations (inpaint, audio) are not offered', () => {
+		expect(() => buildRequest('tool', 'inpaint', getter({ image: 'upload_x' }))).toThrow(
+			/not known/,
+		);
+		for (const operation of ['speech', 'voiceChange', 'translate']) {
+			expect(() => buildRequest('audio', operation, getter({}))).toThrow(/not known/);
+		}
 	});
 
 	it('swap', () => {
@@ -389,12 +340,15 @@ describe('jobs and account', () => {
 		expect(
 			buildQuoteBody(
 				getter({
-					quoteProduct: 'audio',
-					quoteAudioOperation: 'speech',
-					quoteBody: '{"text":"hi"}',
+					quoteProduct: 'avatar',
+					quoteToolOperation: 'upscale',
+					quoteBody: '{"image":"upload_a","script":"Hi","voice":"English_expressive_narrator"}',
 				}),
 			),
-		).toEqual({ product: 'audio', operation: 'speech', body: { text: 'hi' } });
+		).toEqual({
+			product: 'avatar',
+			body: { image: 'upload_a', script: 'Hi', voice: 'English_expressive_narrator' },
+		});
 	});
 
 	it('quotes refuse bad JSON', () => {

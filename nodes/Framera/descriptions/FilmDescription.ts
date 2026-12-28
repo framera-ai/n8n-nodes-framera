@@ -207,13 +207,6 @@ export const filmFields: INodeProperties[] = [
 				default: '16:9',
 			},
 			{
-				displayName: 'Closing Image',
-				name: 'endImage',
-				type: 'string',
-				default: '',
-				description: `The last frame (films up to 15 seconds). ${FILE_HINT}.`,
-			},
-			{
 				displayName: 'Resolution',
 				name: 'resolution',
 				type: 'options',

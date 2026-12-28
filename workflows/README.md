@@ -34,7 +34,7 @@ Set up: pick your spreadsheet and sheet in the trigger. The sheet needs these co
 | --- | --- | --- |
 | https://…/face.jpg | Hi, I'm Sam from the support team… | (optional) a voice ID |
 
-Voice IDs are listed under **Account → List Models** (the speech model's `voices`). Empty means the default voice.
+Voice IDs are the avatar model's preset `voices` under **Account → List Models** (each with its `name` and `language`). Empty means Framera picks a voice that fits the photo.
 
 ## 4. Daily schedule → film → YouTube
 

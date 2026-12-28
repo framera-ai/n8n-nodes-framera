@@ -40,7 +40,6 @@ export const accountFields: INodeProperties[] = [
 		type: 'options',
 		noDataExpression: true,
 		options: [
-			{ name: 'Audio', value: 'audio' },
 			{ name: 'Avatar', value: 'avatar' },
 			{ name: 'Film', value: 'video' },
 			{ name: 'Image', value: 'image' },
@@ -56,24 +55,11 @@ export const accountFields: INodeProperties[] = [
 		name: 'quoteToolOperation',
 		type: 'options',
 		options: [
-			{ name: 'Inpaint', value: 'inpaint' },
 			{ name: 'Remove Background', value: 'remove-background' },
 			{ name: 'Upscale', value: 'upscale' },
 		],
 		default: 'upscale',
 		displayOptions: { show: { ...quoteShow, quoteProduct: ['tool'] } },
-	},
-	{
-		displayName: 'Audio Operation',
-		name: 'quoteAudioOperation',
-		type: 'options',
-		options: [
-			{ name: 'Speech', value: 'speech' },
-			{ name: 'Translate', value: 'translate' },
-			{ name: 'Voice Change', value: 'voice-change' },
-		],
-		default: 'speech',
-		displayOptions: { show: { ...quoteShow, quoteProduct: ['audio'] } },
 	},
 	{
 		displayName: 'Request Body (JSON)',

@@ -83,7 +83,7 @@ export const jobFields: INodeProperties[] = [
 				name: 'type',
 				type: 'options',
 				options: [
-					{ name: 'Audio', value: 'audio' },
+					{ name: 'Audio (Past Jobs)', value: 'audio' },
 					{ name: 'Avatar', value: 'avatar' },
 					{ name: 'Film', value: 'video' },
 					{ name: 'Image', value: 'image' },

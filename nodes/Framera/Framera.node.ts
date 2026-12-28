@@ -14,7 +14,6 @@ import { buildJobListQuery, buildRequest, idempotencyHeaders } from './builders'
 import type { FrameraJob } from './GenericFunctions';
 import { assertJobSucceeded, frameraApiRequest, waitForJob } from './GenericFunctions';
 import { accountFields, accountOperations } from './descriptions/AccountDescription';
-import { audioFields, audioOperations } from './descriptions/AudioDescription';
 import { avatarFields, avatarOperations } from './descriptions/AvatarDescription';
 import { filmFields, filmOperations } from './descriptions/FilmDescription';
 import { imageFields, imageOperations } from './descriptions/ImageDescription';
@@ -30,8 +29,10 @@ async function loadModels(this: ILoadOptionsFunctions): Promise<IDataObject> {
 	return frameraApiRequest.call(this, 'GET', '/v1/models');
 }
 
-function audioModel(models: IDataObject, operation: string): IDataObject | undefined {
-	return ((models.audio ?? []) as IDataObject[]).find((m) => m.operation === operation);
+/** The preset voices a script can be read in: the avatar model's `voices` (avatars and UGC ads). */
+function avatarVoices(models: IDataObject): IDataObject[] {
+	const avatar = ((models.avatar ?? []) as IDataObject[])[0];
+	return (avatar?.voices ?? []) as IDataObject[];
 }
 
 const byName = (a: INodePropertyOptions, b: INodePropertyOptions) => a.name.localeCompare(b.name);
@@ -44,7 +45,7 @@ export class Framera implements INodeType {
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
-		description: 'Make AI films, talking avatars, UGC ads, images and audio with Framera',
+		description: 'Make AI films, talking avatars, UGC ads, images and swaps with Framera',
 		defaults: {
 			name: 'Framera',
 		},
@@ -65,7 +66,6 @@ export class Framera implements INodeType {
 				noDataExpression: true,
 				options: [
 					{ name: 'Account', value: 'account' },
-					{ name: 'Audio', value: 'audio' },
 					{ name: 'Avatar', value: 'avatar' },
 					{ name: 'Film', value: 'film' },
 					{ name: 'Image', value: 'image' },
@@ -78,8 +78,6 @@ export class Framera implements INodeType {
 			},
 			...accountOperations,
 			...accountFields,
-			...audioOperations,
-			...audioFields,
 			...avatarOperations,
 			...avatarFields,
 			...filmOperations,
@@ -109,25 +107,12 @@ export class Framera implements INodeType {
 					.sort(byName);
 			},
 
-			async getSpeechVoices(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+			async getAvatarVoices(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
 				const models = await loadModels.call(this);
-				const voices = (audioModel(models, 'speech')?.voices ?? []) as IDataObject[];
-				return voices
+				return avatarVoices(models)
 					.map((v) => ({
 						name: v.language ? `${String(v.name)} (${String(v.language)})` : String(v.name),
 						value: String(v.id),
-					}))
-					.sort(byName);
-			},
-
-			async getVoiceChangeVoices(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
-				const models = await loadModels.call(this);
-				const voices = (audioModel(models, 'voice-change')?.voices ?? []) as IDataObject[];
-				return voices
-					.map((v) => ({
-						name: String(v.name),
-						value: String(v.id),
-						description: v.description ? String(v.description) : undefined,
 					}))
 					.sort(byName);
 			},

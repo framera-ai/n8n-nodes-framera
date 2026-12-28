@@ -1,7 +1,7 @@
 {
   "name": "@framera/n8n-nodes-framera",
-  "version": "0.1.0",
-  "description": "n8n node for the Framera API: AI films, talking avatars, UGC ads, images, audio, tools and face swaps in your workflows.",
+  "version": "0.2.0",
+  "description": "n8n node for the Framera API: AI films, talking avatars, UGC ads, images, image tools and face swaps in your workflows.",
   "keywords": [
     "n8n-community-node-package",
     "n8n",
@@ -11,8 +11,7 @@
     "image to video",
     "ugc",
     "ai avatar",
-    "ai image",
-    "text to speech"
+    "ai image"
   ],
   "license": "MIT",
   "homepage": "https://developer.framera.ai",

@@ -13,7 +13,7 @@ import { TERMINAL_STATUSES } from './builders';
 
 export const DEFAULT_BASE_URL = 'https://api.framera.ai';
 /** Kept in step with package.json (a test checks it). */
-export const PACKAGE_VERSION = '0.1.0';
+export const PACKAGE_VERSION = '0.2.0';
 
 type FrameraContext = IExecuteFunctions | ILoadOptionsFunctions;
 
